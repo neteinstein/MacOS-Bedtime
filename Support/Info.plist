@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Bedtime</string>
+	<key>CFBundleExecutable</key>
+	<string>Bedtime</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.neteinstein.bedtime</string>
+	<key>CFBundleName</key>
+	<string>Bedtime</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.neteinstein.bedtime</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>bedtime</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.healthcare-fitness</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Bedtime switches Dark Mode on at bedtime and back in the morning, for the rules that do, through System Events.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Pedro Vicente</string>
+</dict>
+</plist>

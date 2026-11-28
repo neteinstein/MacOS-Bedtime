@@ -1,0 +1,59 @@
+# Install and update
+
+[← Back to the README](../README.md)
+
+You need **macOS 14 or later**. Homebrew and source builds also need **Xcode 15+** (the command line tools are enough); the download doesn't.
+
+## Download
+
+Every release has **Bedtime.dmg** attached, built for Apple silicon and Intel. [Install Bedtime](download.md) is the step-by-step guide for installing, allowing and updating it.
+
+The disk image is ad-hoc signed, not signed by Apple, so macOS blocks it the first time until it's allowed with **Open Anyway** in System Settings › Privacy & Security, and again after each update. When a newer version is out, the menu shows a blue arrow, and Settings › About's **Download** opens the [latest disk image](https://github.com/neteinstein/MacOS-Bedtime/releases/latest/download/Bedtime.dmg).
+
+## With Homebrew
+
+```bash
+brew install neteinstein/tap/bedtime
+```
+
+The formula lives in the [neteinstein/homebrew-tap](https://github.com/neteinstein/homebrew-tap) tap and builds the app from source on your Mac (that's why it needs the Xcode command line tools), so there's nothing to sign or notarize. `brew install --HEAD neteinstein/tap/bedtime` builds the latest `main` instead of the pinned version.
+
+To run it once:
+
+```bash
+open "$(brew --prefix)/opt/bedtime/Bedtime.app"
+```
+
+- **Updating:** `brew update && brew upgrade bedtime`. Or, when the menu shows a blue arrow, Settings › About › **Update in Terminal…** runs these commands for you and restarts the app. `brew upgrade` doesn't restart a running Bedtime: `brew services restart bedtime` if you started it with `brew services`, otherwise open it again. The new version has the old copy quit and takes its place.
+- **Open at login:** run `brew services start bedtime` and leave **Open Bedtime at login** in Settings off. Only one copy runs at a time, so a second login item would just start and quit. The service runs the app from Homebrew's `opt` path, so it keeps starting the newest version after upgrades.
+- If Homebrew refuses to load the formula from an untrusted tap, run `brew trust --formula neteinstein/tap/bedtime` first.
+- Upgrades are ad-hoc signed builds, so macOS may ask again for notifications and for System Events (Dark Mode) after one. Your rules are kept.
+
+## From source
+
+```bash
+git clone https://github.com/neteinstein/MacOS-Bedtime
+cd MacOS-Bedtime
+scripts/build-app.sh
+open build/Bedtime.app
+```
+
+To update later: quit the app, then `git pull && scripts/build-app.sh` and reopen it.
+
+To try the app with sample rules, without it changing anything on your Mac (no volume, no screen, no apps, no reminders), start it with `BEDTIME_DEMO=1`:
+
+```bash
+open -n --env BEDTIME_DEMO=1 build/Bedtime.app
+```
+
+## First run
+
+Bedtime starts with two rules, **Weeknights** and **Weekend**. Open **Settings…** from the moon in the menu bar:
+
+1. **General:** pause every rule, the countdown to bedtime in the menu bar, open at login, and the permissions Bedtime may ask for.
+2. **Rules** (one per rule in the sidebar): when it starts and ends and on which days, how it fades, and what it does: the sound, the screen, Focus, reminders, apps, sleep, and your own shortcuts and scripts. Drag rules in the sidebar to change which wins when two are on at once.
+3. **About:** the version, updates, feedback and debug logs.
+
+## No icon in the menu bar?
+
+If the icon is hidden, in System Settings › Menu Bar or by ⌘-dragging it out of the menu bar, Bedtime keeps running its rules without it. Open the app again to bring the icon back. If it disappears again, turn Bedtime back on under **Allow in the Menu Bar** in System Settings › Menu Bar.
