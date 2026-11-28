@@ -129,7 +129,7 @@ A moon, with the time left until bedtime once it's close (you choose how close, 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-rule-dark.webp">
-  <img src="docs/screenshots/settings-rule-light.webp" width="640" alt="Settings, the Wind down rule: every day from 22:30 to 07:00, fading in over 30 minutes and back over 15, muting the sound, dimming the screen 45% and warming it, a Focus through two shortcuts, a reminder 15 minutes before shown full screen, quitting Slack and Mail and opening them again in the morning, turning the displays off an hour after bedtime, and a shortcut and a script at the start and end">
+  <img src="docs/screenshots/settings-rule-light.webp" width="640" alt="Settings, the Wind down rule: every day from 22:30 to 07:00, fading in over 30 minutes and back over 15, muting the sound, dimming the screen 45% and warming it, a Focus through two shortcuts, a reminder 15 minutes before shown full screen, quitting Slack and Mail and opening them again in the morning, and turning the displays off an hour after bedtime">
 </picture>
 
 </details>
