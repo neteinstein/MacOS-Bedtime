@@ -112,7 +112,10 @@ final class BedtimeController: ObservableObject {
         if plan != self.plan { self.plan = plan }
         let minute = calendar.dateInterval(of: .minute, for: now)?.start ?? now
         if minute != self.minute { self.minute = minute }
-        guard !isDemo else { return }
+        guard !isDemo else {
+            showDemoSession(plan)
+            return
+        }
 
         var state = self.state
         updateSession(plan, &state)
@@ -123,6 +126,19 @@ final class BedtimeController: ObservableObject {
             self.state = state
             Self.save(state)
         }
+    }
+
+    /// The demo changes nothing, so it has no night of its own: one is made up from the plan,
+    /// for the menu to show what the rule does.
+    private func showDemoSession(_ plan: Plan) {
+        var state = EngineState()
+        if let active = plan.active, active.isInWindow {
+            let rule = active.rule
+            state.session = Session(ruleID: rule.id, ruleName: rule.name, occurrenceKey: active.occurrence.key,
+                                    end: active.occurrence.end, quitApps: rule.quitsApps ? rule.apps : [],
+                                    reopensApps: rule.reopensApps)
+        }
+        if state != self.state { self.state = state }
     }
 
     // MARK: - Start and end of a night

@@ -127,7 +127,7 @@ enum Snapshots {
 
         let panes: [(String, SettingsPane, CGFloat)] = [
             ("general", .general, 620),
-            ("rule", .rule(context.settings.rules[1].id), 1480),
+            ("rule", .rule(context.settings.rules[1].id), 2260),
             ("about", .about, 620),
         ]
         for (name, pane, height) in panes {
@@ -244,41 +244,27 @@ private struct MenuBarStrips: View {
     }
 }
 
-/// A card over a desktop with a couple of windows, blurred the way the card blurs the real one.
+/// A card over a blurred desktop. The blur is drawn as soft glows, since a blur filter doesn't
+/// come out in an off-screen capture.
 private struct CardDesk<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
-            ZStack(alignment: .topLeading) {
-                Wallpaper()
-                fakeWindow.frame(width: 560, height: 420).offset(x: 70, y: 60)
-                fakeWindow.frame(width: 520, height: 380).offset(x: 520, y: 200)
-            }
-            .blur(radius: 18)
-            Color.black.opacity(0.28)
+            Wallpaper()
+            glow(Color(nsColor: .windowBackgroundColor), at: UnitPoint(x: 0.3, y: 0.35), radius: 420)
+            glow(Color(nsColor: .windowBackgroundColor), at: UnitPoint(x: 0.72, y: 0.62), radius: 380)
+            glow(.indigo, at: UnitPoint(x: 0.85, y: 0.15), radius: 300)
+            Color.black.opacity(colorScheme == .dark ? 0.35 : 0.18)
             content
         }
         .frame(width: 1160, height: 720)
         .clipped()
     }
 
-    private var fakeWindow: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .fill(Color(nsColor: .windowBackgroundColor))
-            .overlay(alignment: .topLeading) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 7) {
-                        Circle().fill(.red).frame(width: 12, height: 12)
-                        Circle().fill(.yellow).frame(width: 12, height: 12)
-                        Circle().fill(.green).frame(width: 12, height: 12)
-                    }
-                    ForEach(0..<7) { line in
-                        Capsule().fill(.primary.opacity(0.12)).frame(width: CGFloat(140 + (line * 53) % 220), height: 10)
-                    }
-                }
-                .padding(18)
-            }
+    private func glow(_ color: Color, at center: UnitPoint, radius: CGFloat) -> some View {
+        RadialGradient(colors: [color.opacity(0.75), color.opacity(0)], center: center, startRadius: 0, endRadius: radius)
     }
 }
 

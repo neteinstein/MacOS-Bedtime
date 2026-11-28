@@ -16,10 +16,14 @@ public enum BedtimeLink: Equatable, Sendable {
     public static let scheme = "bedtime"
 
     public init?(url: URL) {
-        guard url.scheme?.lowercased() == Self.scheme else { return nil }
-        // bedtime://snooze and bedtime:snooze both work.
-        let command = (url.host ?? url.path).trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
-        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard url.scheme?.lowercased() == Self.scheme,
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        // bedtime://snooze and bedtime:snooze both work. Apple's URL has no path for the second,
+        // so it's read from the components.
+        let host = components.host ?? ""
+        let command = (host.isEmpty ? components.path : host)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+        let query = components.queryItems ?? []
         switch command {
         case "snooze":
             let minutes = query.first { $0.name == "minutes" }?.value.flatMap(Int.init) ?? 15

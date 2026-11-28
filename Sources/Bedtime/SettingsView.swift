@@ -173,7 +173,7 @@ private struct RuleRow: View {
                         Circle().fill(.green).frame(width: 6, height: 6).help("On now")
                     }
                 }
-                Text(rule.isEnabled ? "\(Formatting.days(rule.days, firstWeekday: Calendar.current.firstWeekday)) · \(Formatting.window(rule))" : "Off")
+                Text(rule.isEnabled ? "\(Formatting.days(rule.days, firstWeekday: Calendar.current.firstWeekday)) · \(Formatting.window(rule, time: clockText))" : "Off")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -184,6 +184,12 @@ private struct RuleRow: View {
         }
         .opacity(rule.isEnabled ? 1 : 0.6)
     }
+}
+
+/// "22:30" or "10:30 PM", as the user's clock shows times.
+func clockText(_ time: TimeOfDay) -> String {
+    let date = Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: Date()) ?? Date()
+    return date.formatted(date: .omitted, time: .shortened)
 }
 
 // MARK: - General

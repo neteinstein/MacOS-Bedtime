@@ -204,6 +204,11 @@ final class PlannerTests: XCTestCase {
         // During a night, the list starts with the next one.
         let during = Plan.nights(rules: [weeknights], overrides: Overrides(), after: at(25, 23), count: 1, calendar: lisbon)
         XCTAssertEqual(during.first?.effectiveStart, at(26, 22, 30))
+        // A rule higher up that takes over during a night is listed when it does.
+        let late = bare("Late", start: time(23, 30), end: time(7))
+        let both = Plan.nights(rules: [late, weeknights], overrides: Overrides(), after: at(25, 15), count: 3, calendar: lisbon)
+        XCTAssertEqual(both.map(\.rule.name), ["Weeknights", "Late", "Weeknights"])
+        XCTAssertEqual(both.map(\.effectiveStart), [at(25, 22, 30), at(25, 23, 30), at(26, 22, 30)])
         XCTAssertTrue(Plan.nights(rules: [weeknights], overrides: Overrides(paused: true), after: at(25, 15), count: 3,
                                   calendar: lisbon).isEmpty)
     }

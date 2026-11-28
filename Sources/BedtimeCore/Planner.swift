@@ -177,8 +177,8 @@ public struct Plan: Equatable, Sendable {
         }
     }
 
-    /// The next `count` nights that come on after `date`, for the menu's list: each one the
-    /// night after the one before, so a long night hides the shorter ones it covers.
+    /// The next `count` nights that come on after `date`, for the menu's list, in order. A rule
+    /// higher up that takes over during another's night is listed when it does.
     public static func nights(rules: [Rule], overrides: Overrides, after date: Date, count: Int,
                               calendar: Calendar) -> [Upcoming] {
         guard !overrides.paused else { return [] }
@@ -188,7 +188,7 @@ public struct Plan: Equatable, Sendable {
         while nights.count < count,
               let next = upcoming(rules: rules, held: overrides.heldUntil, after: from, excluding: current, calendar: calendar) {
             nights.append(next)
-            from = next.occurrence.end
+            from = next.effectiveStart
             current = next.occurrence
         }
         return nights
