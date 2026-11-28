@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that quiets your Mac at night on a schedule you set: the sound mutes and comes back in the morning, the screen dims and warms, a Focus turns on, the apps that keep you up quit, and a gentle reminder says it's time. Rules for weeknights, weekends, or anything else, each with its own times and what it does.
 
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-4F46E5)](Support/Info.plist)
+[![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-4F46E5)](Support/Info.plist)
 [![Build](https://github.com/neteinstein/MacOS-Bedtime/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/MacOS-Bedtime/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
 [![Homebrew tap](https://img.shields.io/badge/homebrew-neteinstein%2Ftap-FBB040?logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap)
@@ -219,6 +219,16 @@ Found a bug, or have an idea? [Open an issue](https://github.com/neteinstein/Mac
 To help track a problem down, click **Enable debug logs** next to it. A **Logs** pane appears in Settings and shows what Bedtime does as it happens: rules coming on and going off, the sound, apps quit and reopened, reminders. **Send feedback** then opens a new issue with the log's newest lines filled in, and copies the whole log to the clipboard. While logging is on, the log is also saved to `~/Library/Logs/Bedtime/debug.log`. **Turn off** in Logs stops logging and deletes it.
 
 ## Common issues
+
+### Homebrew prints "Permission denied" about a lock file
+
+```
+Error: Permission denied @ rb_sysopen - /opt/homebrew/var/homebrew/locks/….download.lock
+```
+
+You'll see this while brew is "Downloading Homebrew API data" if Homebrew belongs to another account on your Mac, such as a separate admin account (`ls -ld /opt/homebrew` shows whose it is). Brew can't refresh that account's download cache from yours, so it skips the refresh and carries on. It's harmless: the command still does its work, and `brew services start` still ends with `Successfully started bedtime`.
+
+Install and upgrade Bedtime from the account that owns Homebrew. Run `brew services` from the account you log in to the desktop with, since the app has to run in your desktop session; from the admin account it fails with `Domain does not support specified action`.
 
 ### The volume didn't come back in the morning
 
