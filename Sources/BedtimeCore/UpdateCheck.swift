@@ -84,4 +84,65 @@ public enum UpdateCheck {
         guard parts.count >= 4 else { return false }
         return parts[parts.count - 4] == "Cellar" && parts[parts.count - 3] == "bedtime"
     }
+
+    /// Homebrew's prefix for a Homebrew bundle, `<prefix>/Cellar/bedtime/<version>/Bedtime.app`.
+    public static func homebrewPrefix(ofBundle bundle: URL) -> URL? {
+        guard isHomebrewBundle(bundle) else { return nil }
+        var url = bundle.standardizedFileURL
+        for _ in 0..<4 { url.deleteLastPathComponent() }
+        return url
+    }
+
+    /// The Terminal script behind Settings › About › Update in Terminal…: upgrades Bedtime
+    /// with the `brew` in `prefix`, then restarts it. When the Cellar isn't writable, Homebrew
+    /// belongs to another account (such as a separate admin account), and brew refuses with
+    /// "Cellar is not writable"; the script then runs the upgrade as that account with `su`,
+    /// which asks for its password, and restarts the app from this one. A failure says so and
+    /// what to do, rather than leaving the window at brew's error.
+    public static func homebrewUpdateScript(prefix: String) -> String {
+        """
+        #!/bin/bash
+        prefix=\(shellQuoted(prefix))
+        brew="$prefix/bin/brew"
+
+        fail() {
+          echo
+          echo "Bedtime wasn't updated. $1"
+          echo "You can close this window."
+          exit 1
+        }
+
+        [ -x "$brew" ] || fail "Homebrew isn't at $prefix."
+
+        if [ -w "$prefix/Cellar" ]; then
+          "$brew" update || fail "brew update failed; see above."
+          "$brew" upgrade bedtime || fail "brew upgrade bedtime failed; see above."
+        else
+          owner="$(stat -f %Su "$prefix/Cellar")"
+          if [ -z "$owner" ] || [ "$owner" = root ]; then
+            fail "$prefix/Cellar isn't writable from this account. Run brew update && brew upgrade bedtime from the account that owns Homebrew."
+          fi
+          echo "Homebrew belongs to the account \\"$owner\\", so the update runs as $owner."
+          echo "Enter the password of $owner (not yours) when asked."
+          echo
+          su -l "$owner" -c "'$brew' update && '$brew' upgrade bedtime" \\
+            || fail "Log in to $owner and run: brew update && brew upgrade bedtime"
+          echo
+        fi
+
+        if "$brew" services list 2>/dev/null | grep -q '^bedtime .*started'; then
+          "$brew" services restart bedtime 2>/dev/null || open "$prefix/opt/bedtime/Bedtime.app"
+        else
+          open "$prefix/opt/bedtime/Bedtime.app"
+        fi
+        echo
+        echo "Bedtime is up to date. You can close this window."
+
+        """
+    }
+
+    /// `text` in single quotes for a shell, with any single quote in it escaped.
+    public static func shellQuoted(_ text: String) -> String {
+        "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
 }
