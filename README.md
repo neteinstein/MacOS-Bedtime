@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that quiets your Mac at night on a schedule you set: the sound mutes and comes back in the morning, the screen dims and warms, a Focus turns on, the apps that keep you up quit, and a gentle reminder says it's time. Rules for weeknights, weekends, or anything else, each with its own times and what it does.
 
-[![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-4F46E5)](Support/Info.plist)
+[![Version 1.0.2](https://img.shields.io/badge/version-1.0.2-4F46E5)](Support/Info.plist)
 [![Build](https://github.com/neteinstein/MacOS-Bedtime/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/MacOS-Bedtime/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
 [![Homebrew tap](https://img.shields.io/badge/homebrew-neteinstein%2Ftap-FBB040?logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap)
@@ -228,7 +228,16 @@ Error: Permission denied @ rb_sysopen - /opt/homebrew/var/homebrew/locks/….dow
 
 You'll see this while brew is "Downloading Homebrew API data" if Homebrew belongs to another account on your Mac, such as a separate admin account (`ls -ld /opt/homebrew` shows whose it is). Brew can't refresh that account's download cache from yours, so it skips the refresh and carries on. It's harmless: the command still does its work, and `brew services start` still ends with `Successfully started bedtime`.
 
-Install and upgrade Bedtime from the account that owns Homebrew. Run `brew services` from the account you log in to the desktop with, since the app has to run in your desktop session; from the admin account it fails with `Domain does not support specified action`.
+Install and upgrade Bedtime from the account that owns Homebrew. Settings › About › **Update in Terminal…** does this for you: it runs the upgrade as that account, asking for its password, and restarts the app from yours. Run `brew services` from the account you log in to the desktop with, since the app has to run in your desktop session; from the admin account it fails with `Domain does not support specified action`.
+
+### Update fails with "Cellar is not writable"
+
+```
+Error: /opt/homebrew/Cellar is not writable. You should change the
+ownership and permissions of /opt/homebrew/Cellar back to your user account
+```
+
+Homebrew belongs to another account on your Mac, and only that account can upgrade it. Don't change the ownership as brew suggests: run `brew update && brew upgrade bedtime` from that account, or update from Settings › About › **Update in Terminal…**, which since 1.0.2 runs the upgrade as that account (enter its password when asked) and restarts Bedtime. Version 1.0.1 and earlier stop at this error: update those once from the admin account, by hand.
 
 ### The volume didn't come back in the morning
 

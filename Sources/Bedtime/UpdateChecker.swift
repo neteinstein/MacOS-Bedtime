@@ -110,7 +110,7 @@ final class UpdateChecker: ObservableObject {
     /// How to get the new version: the Homebrew commands, or the disk image.
     static var howToUpdate: String {
         isHomebrew
-            ? "In Terminal: brew update && brew upgrade bedtime, then brew services restart bedtime (or open Bedtime again)."
+            ? "In Terminal: brew update && brew upgrade bedtime, then brew services restart bedtime (or open Bedtime again). If Homebrew belongs to another account, Update in Terminal… asks for that account's password."
             : "Download Bedtime.dmg, quit Bedtime, and drag the new one into Applications, replacing the old one. Your rules are kept."
     }
 
@@ -120,15 +120,9 @@ final class UpdateChecker: ObservableObject {
             NSWorkspace.shared.open(downloadDMG)
             return
         }
-        let script = """
-        #!/bin/bash
-        set -e
-        brew update
-        brew upgrade bedtime
-        (brew services list | grep -q '^bedtime .*started') && brew services restart bedtime || open "$(brew --prefix)/opt/bedtime/Bedtime.app"
-        echo
-        echo "Bedtime is up to date. You can close this window."
-        """
+        let bundle = Bundle.main.bundleURL.resolvingSymlinksInPath()
+        let prefix = UpdateCheck.homebrewPrefix(ofBundle: bundle)?.path ?? "/opt/homebrew"
+        let script = UpdateCheck.homebrewUpdateScript(prefix: prefix)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Update Bedtime.command")
         do {
             try script.write(to: url, atomically: true, encoding: .utf8)

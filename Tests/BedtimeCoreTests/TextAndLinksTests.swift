@@ -109,6 +109,26 @@ final class UpdateAndSupportTests: XCTestCase {
         XCTAssertFalse(UpdateCheck.isHomebrewBundle(URL(fileURLWithPath: "/Applications/Bedtime.app")))
     }
 
+    func testHomebrewPrefix() {
+        let bundle = URL(fileURLWithPath: "/opt/homebrew/Cellar/bedtime/1.0.0/Bedtime.app")
+        XCTAssertEqual(UpdateCheck.homebrewPrefix(ofBundle: bundle)?.path, "/opt/homebrew")
+        XCTAssertNil(UpdateCheck.homebrewPrefix(ofBundle: URL(fileURLWithPath: "/Applications/Bedtime.app")))
+    }
+
+    func testUpdateScriptRunsAsHomebrewsOwnerWhenTheCellarIsntWritable() {
+        let script = UpdateCheck.homebrewUpdateScript(prefix: "/opt/homebrew")
+        XCTAssertTrue(script.hasPrefix("#!/bin/bash\nprefix='/opt/homebrew'\n"))
+        XCTAssertTrue(script.contains(#"if [ -w "$prefix/Cellar" ]; then"#))
+        XCTAssertTrue(script.contains(#"su -l "$owner" -c "'$brew' update && '$brew' upgrade bedtime""#))
+        XCTAssertTrue(script.contains("Bedtime wasn't updated."))
+        XCTAssertFalse(script.contains("set -e"), "a failure explains itself instead of just stopping")
+    }
+
+    func testShellQuoting() {
+        XCTAssertEqual(UpdateCheck.shellQuoted("/opt/home brew"), "'/opt/home brew'")
+        XCTAssertEqual(UpdateCheck.shellQuoted("it's"), #"'it'\''s'"#)
+    }
+
     func testChecksAreDaily() {
         XCTAssertTrue(UpdateCheck.isDue(lastChecked: nil, now: at(23, 12)))
         XCTAssertFalse(UpdateCheck.isDue(lastChecked: at(23, 0), now: at(23, 12)))
