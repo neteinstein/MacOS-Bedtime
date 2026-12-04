@@ -8,7 +8,7 @@
 
 A small Mac menu bar app that quiets your Mac at night on a schedule you set: the sound mutes and comes back in the morning, the screen dims and warms, a Focus turns on, the apps that keep you up quit, and a gentle reminder says it's time. Rules for weeknights, weekends, or anything else, each with its own times and what it does.
 
-[![Version 1.0.4](https://img.shields.io/badge/version-1.0.4-4F46E5)](Support/Info.plist)
+[![Version 1.0.5](https://img.shields.io/badge/version-1.0.5-4F46E5)](Support/Info.plist)
 [![Build](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
 [![Homebrew tap](https://img.shields.io/badge/homebrew-neteinstein%2Ftap-FBB040?logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap)

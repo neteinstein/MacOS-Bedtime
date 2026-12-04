@@ -3,9 +3,6 @@ name: Release
 # Every version that lands on main is published as a GitHub release, tagged vX.Y.Z, with
 # Wind-down.dmg attached: the download for people who don't use Homebrew. A version that already
 # has a release is skipped, so pushes that don't bump the version do nothing.
-#
-# The same disk image is also attached as Bedtime.dmg: copies from before the app was renamed
-# (1.0.2 and earlier, called Bedtime) download releases/latest/download/Bedtime.dmg to update.
 on:
   push:
     branches: [main]
@@ -48,8 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          cp build/Wind-down.dmg build/Bedtime.dmg
-          gh release create "v$VERSION" build/Wind-down.dmg build/Bedtime.dmg \
+          gh release create "v$VERSION" build/Wind-down.dmg \
             --target "$GITHUB_SHA" \
             --title "Wind-down $VERSION" \
             --generate-notes \

@@ -69,9 +69,6 @@ keep them unless asked to drop them.
 - The `bedtime` URL scheme in [`Info.plist`](Support/Info.plist), which
   [`Links.swift`](Sources/WindDownCore/Links.swift) accepts as `legacyScheme`, so that shortcuts and
   scripts made for Bedtime keep working.
-- `Bedtime.dmg` in the [release workflow](.github/workflows/release.yml): the same disk image as
-  `Wind-down.dmg`, under the name that 1.0.2 and earlier download
-  (`releases/latest/download/Bedtime.dmg`) when they update.
 - `"bedtime": "wind-down"` in the tap's `formula_renames.json`, which moves Homebrew installs across.
 
 ## Safety
