@@ -57,6 +57,23 @@ If the formula has to change without a version bump (for example, a build fix), 
 the same way. If users may already have that version installed, also add or bump `revision` so
 that `brew upgrade` picks the change up.
 
+## The rename from Bedtime
+
+The app was called Bedtime up to 1.0.2 (bundle ID `org.neteinstein.bedtime`, formula `bedtime`,
+repository `MacOS-Bedtime`). Some pieces exist only so that installs from that time keep working:
+keep them unless asked to drop them.
+
+- [`Rename.swift`](Sources/WindDownCore/Rename.swift) and `carryOverFromBedtime()` in
+  [`WindDownApp.swift`](Sources/WindDown/WindDownApp.swift): on its first run, Wind-down quits a
+  running Bedtime and takes over its settings and saved state.
+- The `bedtime` URL scheme in [`Info.plist`](Support/Info.plist), which
+  [`Links.swift`](Sources/WindDownCore/Links.swift) accepts as `legacyScheme`, so that shortcuts and
+  scripts made for Bedtime keep working.
+- `Bedtime.dmg` in the [release workflow](.github/workflows/release.yml): the same disk image as
+  `Wind-down.dmg`, under the name that 1.0.2 and earlier download
+  (`releases/latest/download/Bedtime.dmg`) when they update.
+- `"bedtime": "wind-down"` in the tap's `formula_renames.json`, which moves Homebrew installs across.
+
 ## Safety
 
 Wind-down changes the user's volume, screen, appearance and apps. Anything that changes one of
