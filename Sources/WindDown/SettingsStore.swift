@@ -1,4 +1,4 @@
-import BedtimeCore
+import WindDownCore
 import Foundation
 
 /// The user's rules and choices, kept in UserDefaults.

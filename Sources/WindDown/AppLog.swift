@@ -1,11 +1,11 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import Foundation
 import os
 import SwiftUI
 
-/// Bedtime's log. Every line goes to the system log (Console.app, `log show`); with debug
-/// logging on, also to Settings › Logs and to `~/Library/Logs/Bedtime/debug.log`, which keeps
+/// Wind-down's log. Every line goes to the system log (Console.app, `log show`); with debug
+/// logging on, also to Settings › Logs and to `~/Library/Logs/Wind-down/debug.log`, which keeps
 /// earlier launches too, so feedback can carry what happened.
 @MainActor
 final class AppLog: ObservableObject {
@@ -14,13 +14,13 @@ final class AppLog: ObservableObject {
 
     @Published private(set) var log = DebugLog()
 
-    nonisolated private static let logger = Logger(subsystem: "org.neteinstein.bedtime", category: "app")
+    nonisolated private static let logger = Logger(subsystem: "org.neteinstein.winddown", category: "app")
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
 
     static var file: URL {
         FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Logs/Bedtime/debug.log")
+            .appendingPathComponent("Logs/Wind-down/debug.log")
     }
 
     static var version: String {
@@ -48,7 +48,7 @@ final class AppLog: ObservableObject {
     func setEnabled(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: Self.enabledKey)
         if enabled {
-            Self.write("Debug logging on. Bedtime \(Self.version), \(Self.system)")
+            Self.write("Debug logging on. Wind-down \(Self.version), \(Self.system)")
         } else {
             log.clear()
             try? FileManager.default.removeItem(at: Self.file)

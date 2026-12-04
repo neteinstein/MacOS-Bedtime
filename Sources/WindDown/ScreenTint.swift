@@ -1,10 +1,10 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import CoreGraphics
 import Foundation
 
 /// Dims and warms every display by scaling its gamma table: works on built-in and external
-/// displays alike, needs no permission, and macOS puts the tables back by itself when Bedtime
+/// displays alike, needs no permission, and macOS puts the tables back by itself when Wind-down
 /// quits or crashes, so a screen can't be left dark.
 @MainActor
 final class ScreenTint {
@@ -14,7 +14,7 @@ final class ScreenTint {
         var blue: [CGGammaValue]
     }
 
-    /// Each display's own table, read before Bedtime changed it.
+    /// Each display's own table, read before Wind-down changed it.
     private var originals: [CGDirectDisplayID: Table] = [:]
     /// What's applied now, nil when the displays are as they were.
     private(set) var applied: ScreenMath.Channels?
@@ -31,7 +31,7 @@ final class ScreenTint {
             if let original = originals[display] {
                 table = original
             } else {
-                // A display Bedtime hasn't changed yet (none before the first apply, or one just
+                // A display Wind-down hasn't changed yet (none before the first apply, or one just
                 // plugged in): its table now is its own.
                 table = Self.read(display)
                 originals[display] = table

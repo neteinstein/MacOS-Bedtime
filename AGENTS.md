@@ -29,24 +29,24 @@ URL (`Version X.Y.Z` and `badge/version-X.Y.Z-...`), so change both whenever the
 changes. Homebrew users only get a new version when the formula in the tap changes, so
 **every version bump must be followed by a PR on
 [neteinstein/homebrew-tap](https://github.com/neteinstein/homebrew-tap)** that updates
-`Formula/bedtime.rb`. A bump isn't done until the tap serves it.
+`Formula/wind-down.rb`. A bump isn't done until the tap serves it.
 
 1. Cut the bump's branch from the current `main` and push it before touching the tap. The
    formula pins a commit archive, so the pinned commit has to exist on GitHub. Pin the branch
    head (`git rev-parse HEAD`): PRs here are merged with merge commits, not squashed, so that
    commit ends up on `main`. If the branch gets more commits before it merges, re-pin.
-2. In the tap's `Formula/bedtime.rb`, set:
-   - `url` to `https://github.com/neteinstein/MacOS-Bedtime/archive/<commit on main>.tar.gz`
+2. In the tap's `Formula/wind-down.rb`, set:
+   - `url` to `https://github.com/neteinstein/MacOS-Wind-down/archive/<commit on main>.tar.gz`
    - `version` to the new `CFBundleShortVersionString`
    - `sha256` to the output of `curl -sSL <url> | shasum -a 256`
 
    Also carry over anything else that changed in
-   [`packaging/homebrew/bedtime.rb`](packaging/homebrew/bedtime.rb) since the last update:
+   [`packaging/homebrew/wind-down.rb`](packaging/homebrew/wind-down.rb) since the last update:
    apart from the header comment and the `url`/`version`/`sha256` pin (plus `revision`, which
    belongs to the pin and lives only in the tap), the two files are identical.
 3. Check that the archive builds the way the formula builds it: extract it into an empty
    directory and run `scripts/build-app.sh --disable-sandbox` there.
-4. In the tap, commit as `bedtime <version>` on a branch `bedtime-<version>`, push it, and
+4. In the tap, commit as `wind-down <version>` on a branch `wind-down-<version>`, push it, and
    open a PR against the tap's `main` that links the app PR. Merge the app PR first, then the
    tap PR.
 
@@ -59,7 +59,7 @@ that `brew upgrade` picks the change up.
 
 ## Safety
 
-Bedtime changes the user's volume, screen, appearance and apps. Anything that changes one of
+Wind-down changes the user's volume, screen, appearance and apps. Anything that changes one of
 them must be recorded in `EngineState` before or as it's changed, and put back by the same code
-path at the end of the night, after a crash, and on Quit. Keep the rules in `BedtimeCore`,
+path at the end of the night, after a crash, and on Quit. Keep the rules in `WindDownCore`,
 with tests; the app layer only reads and sets the Mac's state.

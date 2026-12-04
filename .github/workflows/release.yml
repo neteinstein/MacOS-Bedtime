@@ -1,8 +1,11 @@
 name: Release
 
 # Every version that lands on main is published as a GitHub release, tagged vX.Y.Z, with
-# Bedtime.dmg attached: the download for people who don't use Homebrew. A version that already
+# Wind-down.dmg attached: the download for people who don't use Homebrew. A version that already
 # has a release is skipped, so pushes that don't bump the version do nothing.
+#
+# The same disk image is also attached as Bedtime.dmg: copies from before the app was renamed
+# (1.0.2 and earlier, called Bedtime) download releases/latest/download/Bedtime.dmg to update.
 on:
   push:
     branches: [main]
@@ -45,13 +48,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" build/Bedtime.dmg \
+          cp build/Wind-down.dmg build/Bedtime.dmg
+          gh release create "v$VERSION" build/Wind-down.dmg build/Bedtime.dmg \
             --target "$GITHUB_SHA" \
-            --title "Bedtime $VERSION" \
+            --title "Wind-down $VERSION" \
             --generate-notes \
             --notes "$(cat <<NOTES
-          **Download:** [Bedtime.dmg](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Bedtime.dmg). Open it and drag Bedtime into Applications. The app isn't signed by Apple, so the first time you open it macOS says it can't check it for malicious software: click **Done**, then open System Settings › Privacy & Security and click **Open Anyway** next to Bedtime. [Step by step](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/download.md).
+          **Download:** [Wind-down.dmg](https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/Wind-down.dmg). Open it and drag Wind-down into Applications. The app isn't signed by Apple, so the first time you open it macOS says it can't check it for malicious software: click **Done**, then open System Settings › Privacy & Security and click **Open Anyway** next to Wind-down. [Step by step](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/download.md).
 
-          **With Homebrew:** \`brew update && brew upgrade bedtime\`, or \`brew install neteinstein/tap/bedtime\`.
+          **With Homebrew:** \`brew update && brew upgrade wind-down\`, or \`brew install neteinstein/tap/wind-down\`.
           NOTES
           )"

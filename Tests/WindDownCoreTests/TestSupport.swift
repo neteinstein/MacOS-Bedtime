@@ -1,4 +1,4 @@
-import BedtimeCore
+import WindDownCore
 import Foundation
 
 /// A Gregorian calendar in Lisbon, with the week starting on Monday, so tests don't depend on

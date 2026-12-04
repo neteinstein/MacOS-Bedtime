@@ -65,7 +65,7 @@ public struct DebugLog: Equatable, Sendable {
 
 
         ---
-        Bedtime \(version), \(system)
+        Wind-down \(version), \(system)
 
         """
         guard !log.isEmpty || cut else { return body }

@@ -1,7 +1,7 @@
 import AppKit
 import UserNotifications
 
-/// Bedtime's reminders as macOS notifications, with Snooze and Skip tonight on them. Asks for
+/// Wind-down's reminders as macOS notifications, with Snooze and Skip tonight on them. Asks for
 /// permission the first time one is posted, or when a rule picks notifications in Settings.
 @MainActor
 enum Notifier {
@@ -15,9 +15,9 @@ enum Notifier {
     /// What to do when a notification's button is clicked; set by the controller.
     static var onAction: ((Action) -> Void)?
 
-    static let reminderCategory = "bedtime.reminder"
-    static let snoozeAction = "bedtime.snooze"
-    static let skipAction = "bedtime.skip"
+    static let reminderCategory = "winddown.reminder"
+    static let snoozeAction = "winddown.snooze"
+    static let skipAction = "winddown.skip"
 
     private static var center: UNUserNotificationCenter? {
         // UNUserNotificationCenter needs a bundle; a bare `swift run` binary has none and crashes.
@@ -81,7 +81,7 @@ enum Notifier {
     }
 }
 
-/// Handles the notification buttons, and shows notifications while Bedtime is the active app
+/// Handles the notification buttons, and shows notifications while Wind-down is the active app
 /// (its menu open), which macOS otherwise holds back.
 private final class NotificationHandler: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationHandler()

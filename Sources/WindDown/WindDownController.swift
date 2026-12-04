@@ -1,5 +1,5 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import Combine
 import Foundation
 
@@ -11,7 +11,7 @@ import Foundation
 /// What it changed is saved as it goes (`EngineState`), so a restart, a crash or a night the
 /// Mac slept through still ends with the volume, the appearance and the apps as they were.
 @MainActor
-final class BedtimeController: ObservableObject {
+final class WindDownController: ObservableObject {
     @Published private(set) var plan: Plan
     /// The current minute, so countdowns move on without redrawing every tick.
     @Published private(set) var minute: Date
@@ -49,7 +49,7 @@ final class BedtimeController: ObservableObject {
 
     func start() {
         guard timer == nil else { return }
-        // Grayscale is turned off as Bedtime quits, and by a restart: on again if a rule still wants it.
+        // Grayscale is turned off as Wind-down quits, and by a restart: on again if a rule still wants it.
         if state.grayscaleOn, !Grayscale.isOn {
             state.grayscaleOn = false
             Self.save(state)
@@ -92,7 +92,7 @@ final class BedtimeController: ObservableObject {
         tick()
     }
 
-    private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ action: @escaping (BedtimeController) -> Void) {
+    private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ action: @escaping (WindDownController) -> Void) {
         let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
@@ -200,7 +200,7 @@ final class BedtimeController: ObservableObject {
     private func applyGrayscale(_ on: Bool, _ state: inout EngineState) {
         guard Grayscale.isAvailable else { return }
         if on {
-            // Already on, by the user (Accessibility) or by Bedtime: left as it is, and if the
+            // Already on, by the user (Accessibility) or by Wind-down: left as it is, and if the
             // user turns it off while the rule is on, that's their choice.
             guard !state.grayscaleOn, !Grayscale.isOn else { return }
             Grayscale.set(true)
@@ -216,7 +216,7 @@ final class BedtimeController: ObservableObject {
             guard state.appearance == nil else { return }
             if Appearance.isAutomatic {
                 if !saidAppearanceIsAutomatic {
-                    AppLog.write("The appearance is on Auto, so Bedtime leaves Dark Mode to macOS")
+                    AppLog.write("The appearance is on Auto, so Wind-down leaves Dark Mode to macOS")
                     saidAppearanceIsAutomatic = true
                 }
                 return
@@ -230,13 +230,13 @@ final class BedtimeController: ObservableObject {
         }
     }
 
-    /// The appearance changed. Not by Bedtime a moment ago: by the user, who then has it their way tonight.
+    /// The appearance changed. Not by Wind-down a moment ago: by the user, who then has it their way tonight.
     private func appearanceChanged() {
         guard Date().timeIntervalSince(Appearance.lastSwitched) > 5, var hold = state.appearance, !hold.userTookOver else { return }
         hold.userTookOver = true
         state.appearance = hold
         Self.save(state)
-        AppLog.write("The appearance was switched by hand, so Bedtime leaves it as it is tonight")
+        AppLog.write("The appearance was switched by hand, so Wind-down leaves it as it is tonight")
     }
 
     private func applySound(_ silence: Double?, _ state: inout EngineState) {
@@ -259,14 +259,14 @@ final class BedtimeController: ObservableObject {
             hold.lastSet = nil
         } else if hold.lastDevice == device.uid, let current, hold.changedByUser(current) {
             hold.userTookOver = true
-            AppLog.write("The sound was changed by hand, so Bedtime leaves it alone until the night is over")
+            AppLog.write("The sound was changed by hand, so Wind-down leaves it alone until the night is over")
             return
         }
         guard let before = hold.previous[device.uid] else { return }
         let target = SoundHold.target(before: before, silence: silence)
         if current.map({ !Self.matches($0, target) }) ?? true {
             if !SystemAudio.set(target, on: device.id), hold.lastSet == nil {
-                AppLog.write("\(device.name) has no volume or mute Bedtime can set")
+                AppLog.write("\(device.name) has no volume or mute Wind-down can set")
             }
         }
         hold.lastSet = SystemAudio.level(of: device.id) ?? target
@@ -379,7 +379,7 @@ final class BedtimeController: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds + 0.2) { [weak self] in self?.tick() }
     }
 
-    func open(_ link: BedtimeLink) {
+    func open(_ link: WindDownLink) {
         switch link {
         case .snooze(let minutes): snooze(minutes: minutes)
         case .skipTonight: skipTonight()
@@ -415,9 +415,12 @@ final class BedtimeController: ObservableObject {
 
     // MARK: - Saved state
 
-    private static var stateFile: URL {
+    static var stateFile: URL { stateFile(bundleID: "org.neteinstein.winddown") }
+
+    /// Where the copy with `bundleID` saves what it changed. Bedtime's is under its old identifier.
+    static func stateFile(bundleID: String) -> URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("org.neteinstein.bedtime/state.json")
+            .appendingPathComponent("\(bundleID)/state.json")
     }
 
     private static func loadState() -> EngineState {
@@ -432,7 +435,7 @@ final class BedtimeController: ObservableObject {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(state).write(to: url, options: .atomic)
         } catch {
-            AppLog.write("Couldn't save what Bedtime changed: \(error.localizedDescription)")
+            AppLog.write("Couldn't save what Wind-down changed: \(error.localizedDescription)")
         }
     }
 }

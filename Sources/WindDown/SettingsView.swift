@@ -1,5 +1,5 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import ServiceManagement
 import SwiftUI
 
@@ -37,7 +37,7 @@ enum SettingsPane: Hashable, RawRepresentable {
 /// Settings: General, the rules in their order, About, and Logs while debug logging is on.
 struct SettingsView: View {
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
     @AppStorage(SettingsPane.defaultsKey) private var pane: SettingsPane = .general
     @AppStorage(AppLog.enabledKey) private var logging = false
     /// Shows this pane whatever was left open: for the README's screenshots.
@@ -196,7 +196,7 @@ func clockText(_ time: TimeOfDay) -> String {
 
 private struct GeneralPane: View {
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -220,9 +220,9 @@ private struct GeneralPane: View {
             }
 
             Section {
-                Toggle("Open Bedtime at login", isOn: Binding(get: { opensAtLogin }, set: { setOpensAtLogin($0) }))
+                Toggle("Open Wind-down at login", isOn: Binding(get: { opensAtLogin }, set: { setOpensAtLogin($0) }))
                 if UpdateChecker.isHomebrew {
-                    Text("Installed with Homebrew? `brew services start bedtime` does this too: use one or the other.")
+                    Text("Installed with Homebrew? `brew services start wind-down` does this too: use one or the other.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             } header: {
@@ -245,14 +245,14 @@ private struct GeneralPane: View {
             }
 
             Section {
-                LinkRow(link: "bedtime://snooze?minutes=30", detail: "Push bedtime back 30 minutes")
-                LinkRow(link: "bedtime://skip", detail: "Skip tonight")
-                LinkRow(link: "bedtime://pause", detail: "Pause all rules")
-                LinkRow(link: "bedtime://resume", detail: "Undo a pause, snooze or skip")
+                LinkRow(link: "winddown://snooze?minutes=30", detail: "Push bedtime back 30 minutes")
+                LinkRow(link: "winddown://skip", detail: "Skip tonight")
+                LinkRow(link: "winddown://pause", detail: "Pause all rules")
+                LinkRow(link: "winddown://resume", detail: "Undo a pause, snooze or skip")
             } header: {
                 Text("Links")
             } footer: {
-                Text("Open these from Shortcuts (Open URLs), a script (`open bedtime://skip`) or any app.")
+                Text("Open these from Shortcuts (Open URLs), a script (`open winddown://skip`) or any app.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -334,7 +334,7 @@ private struct AboutPane: View {
                 .resizable()
                 .frame(width: 88, height: 88)
             VStack(spacing: 2) {
-                Text("Bedtime").font(.title2.bold())
+                Text("Wind-down").font(.title2.bold())
                 Text("Version \(updates.currentVersion)").foregroundStyle(.secondary)
             }
 
@@ -357,7 +357,7 @@ private struct AboutPane: View {
                 } label: {
                     Label(logging ? "Show debug logs" : "Enable debug logs", systemImage: "doc.text.magnifyingglass")
                 }
-                .help("Keeps a log of what Bedtime does, in Settings › Logs, and sends it with your feedback.")
+                .help("Keeps a log of what Wind-down does, in Settings › Logs, and sends it with your feedback.")
             }
             if logging {
                 Text("Debug logging is on: feedback includes the log.")
@@ -366,7 +366,7 @@ private struct AboutPane: View {
 
             Divider().frame(width: 280)
 
-            Text("If Bedtime helps your evenings, a donation helps me keep developing open source and free software.")
+            Text("If Wind-down helps your evenings, a donation helps me keep developing open source and free software.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: 400)
@@ -374,7 +374,7 @@ private struct AboutPane: View {
             Button {
                 Support.donate()
             } label: {
-                Label("Support Bedtime", systemImage: "heart.fill")
+                Label("Support Wind-down", systemImage: "heart.fill")
             }
             .controlSize(.large)
             Toggle("Ask now and then in the menu", isOn: Binding(get: { !supportStopped }, set: { supportStopped = !$0 }))
@@ -422,7 +422,7 @@ private struct UpdateStatus: View {
 
 // MARK: - Logs
 
-/// The debug log, live: new lines appear at the bottom as Bedtime works.
+/// The debug log, live: new lines appear at the bottom as Wind-down works.
 private struct LogsPane: View {
     @Environment(\.openURL) private var openURL
     @ObservedObject private var appLog = AppLog.shared
@@ -465,7 +465,7 @@ private struct LogsPane: View {
                     NSPasteboard.general.setString(appLog.log.text(), forType: .string)
                 }
                 Button("Show in Finder") { appLog.revealFile() }
-                    .help("The log is also saved in ~/Library/Logs/Bedtime, with the lines from earlier launches.")
+                    .help("The log is also saved in ~/Library/Logs/Wind-down, with the lines from earlier launches.")
                 Button("Clear") { appLog.clear() }
                 Button("Turn off") {
                     appLog.setEnabled(false)

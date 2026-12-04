@@ -234,7 +234,7 @@ public struct Rule: Codable, Hashable, Identifiable, Sendable {
     /// Whether the rule changes the screen's colours: dimming, warmth or grayscale.
     public var changesScreen: Bool { (dimsScreen && dimAmount > 0) || (warmsScreen && warmth > 0) || grayscale }
 
-    /// The rules a new copy of Bedtime starts with.
+    /// The rules a new copy of Wind-down starts with.
     public static func samples() -> [Rule] {
         [
             Rule(name: "Weeknights",

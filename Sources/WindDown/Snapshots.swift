@@ -1,19 +1,19 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import SwiftUI
 
-/// Sample rules and a fixed clock, for trying the app (`BEDTIME_DEMO=1`) and for the README's
-/// screenshots (`BEDTIME_SNAPSHOTS=<folder>`). The demo changes nothing on the Mac: no volume,
+/// Sample rules and a fixed clock, for trying the app (`WINDDOWN_DEMO=1`) and for the README's
+/// screenshots (`WINDDOWN_SNAPSHOTS=<folder>`). The demo changes nothing on the Mac: no volume,
 /// no screen, no apps, no reminders, and its settings are kept apart from the real ones.
 @MainActor
 enum Demo {
     static var isRequested: Bool {
         let environment = ProcessInfo.processInfo.environment
-        return environment["BEDTIME_DEMO"] != nil || environment["BEDTIME_SNAPSHOTS"] != nil
+        return environment["WINDDOWN_DEMO"] != nil || environment["WINDDOWN_SNAPSHOTS"] != nil
     }
 
     static let defaults: UserDefaults = {
-        let name = "org.neteinstein.bedtime.demo.\(getpid())"
+        let name = "org.neteinstein.winddown.demo.\(getpid())"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         return defaults
@@ -64,14 +64,14 @@ enum Demo {
 enum Snapshots {
     struct Context {
         let settings: SettingsStore
-        let controller: BedtimeController
+        let controller: WindDownController
         let updates: UpdateChecker
     }
 
     static var context: Context?
 
     static var folder: URL? {
-        ProcessInfo.processInfo.environment["BEDTIME_SNAPSHOTS"].map { URL(fileURLWithPath: $0, isDirectory: true) }
+        ProcessInfo.processInfo.environment["WINDDOWN_SNAPSHOTS"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     }
 
     static func run() {
@@ -176,7 +176,7 @@ private final class SnapshotWindow: NSWindow {
 private struct MenuDesk<Content: View>: View {
     @ViewBuilder let content: Content
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
 
     var body: some View {
         VStack(spacing: 6) {
@@ -213,7 +213,7 @@ private struct MenuDesk<Content: View>: View {
 /// The menu bar item: the countdown before bedtime, on during the night, and paused.
 private struct MenuBarStrips: View {
     @ObservedObject var settings: SettingsStore
-    @ObservedObject var controller: BedtimeController
+    @ObservedObject var controller: WindDownController
 
     var body: some View {
         VStack(spacing: 12) {

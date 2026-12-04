@@ -1,7 +1,7 @@
 Copyright (c) 2026 Pedro Vicente (https://github.com/neteinstein)
 
-Bedtime is licensed under the Sustainable Use License 1.0 (SPDX: `SUL-1.0`) below. For any use
-these terms do not allow, such as building or selling a product or service from Bedtime or including it
+Wind-down is licensed under the Sustainable Use License 1.0 (SPDX: `SUL-1.0`) below. For any use
+these terms do not allow, such as building or selling a product or service from Wind-down or including it
 in one, ask the licensor for a separate license.
 
 # Sustainable Use License

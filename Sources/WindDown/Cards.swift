@@ -1,5 +1,5 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import SwiftUI
 
 /// The full-screen cards: a reminder in the middle of a blurred screen, and the countdown

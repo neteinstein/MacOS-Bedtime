@@ -17,7 +17,7 @@ mkdir -p "$out"
 
 # A new instance even while another copy runs; -g keeps it in the background, so the run
 # doesn't take the keyboard from the app in front; -W waits for it to finish and quit.
-open -n -g -W --env BEDTIME_SNAPSHOTS="$png" "build/Bedtime.app"
+open -n -g -W --env WINDDOWN_SNAPSHOTS="$png" "build/Wind-down.app"
 
 for file in "$png"/*.png; do
     cwebp -quiet -q 86 "$file" -o "$out/$(basename "${file%.png}").webp"

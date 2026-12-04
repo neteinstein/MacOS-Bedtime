@@ -1,11 +1,11 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import SwiftUI
 
 @main
-struct BedtimeApp: App {
+struct WindDownApp: App {
     @StateObject private var settings: SettingsStore
-    @StateObject private var controller: BedtimeController
+    @StateObject private var controller: WindDownController
     @StateObject private var updates: UpdateChecker
     @StateObject private var menuBarItem = MenuBarItem.shared
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -14,12 +14,13 @@ struct BedtimeApp: App {
         let demo = Demo.isRequested
         if !demo {
             Self.quitIfAlreadyRunning()
-            AppLog.write("Bedtime \(AppLog.version) started")
+            AppLog.write("Wind-down \(AppLog.version) started")
+            Self.carryOverFromBedtime()
         } else {
             Notifier.isEnabled = false
         }
         let settings = demo ? Demo.makeSettings() : SettingsStore()
-        let controller = BedtimeController(settings: settings, demo: demo, clock: demo ? { Demo.now } : { Date() })
+        let controller = WindDownController(settings: settings, demo: demo, clock: demo ? { Demo.now } : { Date() })
         let updates = UpdateChecker(defaults: demo ? Demo.defaults : .standard, checks: !demo)
         _settings = StateObject(wrappedValue: settings)
         _controller = StateObject(wrappedValue: controller)
@@ -34,8 +35,14 @@ struct BedtimeApp: App {
 
     /// Only one copy runs at a time: two would fight over the volume and the screen. A copy
     /// started after an update takes over from the older one still running; any other later
-    /// copy quits, and asks the running one to put its menu bar icon back.
+    /// copy quits, and asks the running one to put its menu bar icon back. A copy of the app from
+    /// before it was renamed (Bedtime) is always older: it quits, putting back what it changed.
     private static func quitIfAlreadyRunning() {
+        let bedtime = NSRunningApplication.runningApplications(withBundleIdentifier: Rename.oldBundleID)
+        if !bedtime.isEmpty {
+            AppLog.write("Wind-down takes over from Bedtime, which was running")
+            terminate(bedtime)
+        }
         let mine = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
             .filter { $0.processIdentifier != getpid() }
@@ -46,16 +53,46 @@ struct BedtimeApp: App {
             return UpdateCheck.isNewer(mine, than: version)
         }
         guard older.count == others.count else {
-            AppLog.write("Bedtime is already running, so this copy quits")
+            AppLog.write("Wind-down is already running, so this copy quits")
             DistributedNotificationCenter.default().postNotificationName(
                 AppDelegate.showMenuBarItem, object: nil, userInfo: nil, deliverImmediately: true)
             exit(0)
         }
-        AppLog.write("Bedtime \(mine) takes over from the older copy that was running")
-        older.forEach { $0.terminate() }
+        AppLog.write("Wind-down \(mine) takes over from the older copy that was running")
+        terminate(older)
+    }
+
+    /// Asks `apps` to quit, which puts back what they changed, and forces them after 5 seconds.
+    private static func terminate(_ apps: [NSRunningApplication]) {
+        apps.forEach { $0.terminate() }
         let deadline = Date().addingTimeInterval(5)
-        while older.contains(where: { !$0.isTerminated }), Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
-        older.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
+        while apps.contains(where: { !$0.isTerminated }), Date() < deadline { Thread.sleep(forTimeInterval: 0.1) }
+        apps.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
+    }
+
+    /// The first run after the rename takes over Bedtime's rules and choices, and what it had
+    /// changed on the Mac and not yet put back (after a crash), so that's put back tonight.
+    /// Runs after any Bedtime still running has quit, and before the settings are read.
+    private static func carryOverFromBedtime() {
+        let defaults = UserDefaults.standard
+        let carried = Rename.settingsToCarryOver(
+            old: defaults.persistentDomain(forName: Rename.oldBundleID),
+            current: defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:])
+        if !carried.isEmpty {
+            carried.forEach { defaults.set($0.value, forKey: $0.key) }
+            AppLog.write("Took over the rules and settings from Bedtime")
+        }
+        let oldState = WindDownController.stateFile(bundleID: Rename.oldBundleID)
+        let newState = WindDownController.stateFile
+        let files = FileManager.default
+        guard files.fileExists(atPath: oldState.path), !files.fileExists(atPath: newState.path) else { return }
+        do {
+            try files.createDirectory(at: newState.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try files.moveItem(at: oldState, to: newState)
+            AppLog.write("Took over what Bedtime had changed and not yet put back")
+        } catch {
+            AppLog.write("Couldn't take over Bedtime's saved state: \(error.localizedDescription)")
+        }
     }
 
     var body: some Scene {
@@ -82,7 +119,7 @@ struct BedtimeApp: App {
 /// filled while a rule is on, and a pause sign while every rule is paused.
 struct MenuBarLabel: View {
     @ObservedObject var settings: SettingsStore
-    @ObservedObject var controller: BedtimeController
+    @ObservedObject var controller: WindDownController
     #if compiler(>=6.0)
     @Environment(\.openSettings) private var openSettings
     #endif
@@ -111,7 +148,7 @@ struct MenuBarLabel: View {
     }
 }
 
-/// Opens Settings from anywhere: the menu, a `bedtime://settings` link, a notification.
+/// Opens Settings from anywhere: the menu, a `winddown://settings` link, a notification.
 @MainActor
 enum SettingsOpener {
     #if compiler(>=6.0)
@@ -161,7 +198,7 @@ final class MenuBarItem: ObservableObject {
             guard newValue != inserted else { return }
             objectWillChange.send()
             inserted = newValue
-            AppLog.write(newValue ? "The menu bar icon is back" : "The menu bar icon was removed; open Bedtime again to bring it back")
+            AppLog.write(newValue ? "The menu bar icon is back" : "The menu bar icon was removed; open Wind-down again to bring it back")
         }
     }
 
@@ -170,10 +207,10 @@ final class MenuBarItem: ObservableObject {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    static var controller: BedtimeController?
+    static var controller: WindDownController?
 
     /// Posted by a later copy as it quits, so opening the app again brings the icon back.
-    nonisolated static let showMenuBarItem = Notification.Name("org.neteinstein.bedtime.showMenuBarItem")
+    nonisolated static let showMenuBarItem = Notification.Name("org.neteinstein.winddown.showMenuBarItem")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if Snapshots.folder != nil {
@@ -188,10 +225,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// `bedtime://` links: see `BedtimeLink`.
+    /// `winddown://` and `bedtime://` links: see `WindDownLink`.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
-            if let link = BedtimeLink(url: url) {
+            if let link = WindDownLink(url: url) {
                 AppLog.write("Link: \(url.absoluteString)")
                 Self.controller?.open(link)
             }

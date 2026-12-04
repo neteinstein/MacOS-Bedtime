@@ -3,6 +3,9 @@ import Foundation
 /// Works out whether a newer version of the app is published on GitHub. Pure parsing and
 /// comparison, no networking, so it can be unit tested.
 public enum UpdateCheck {
+    /// The Homebrew formula, as in `brew install neteinstein/tap/wind-down`.
+    public static let formula = "wind-down"
+
     /// The newest published version and where to read about it.
     public struct Latest: Hashable, Sendable {
         public var version: String
@@ -78,14 +81,14 @@ public enum UpdateCheck {
     }
 
     /// Whether the app at `bundle` (symlinks resolved) is one Homebrew installed:
-    /// `<prefix>/Cellar/bedtime/<version>/Bedtime.app`.
+    /// `<prefix>/Cellar/wind-down/<version>/Wind-down.app`.
     public static func isHomebrewBundle(_ bundle: URL) -> Bool {
         let parts = bundle.standardizedFileURL.pathComponents
         guard parts.count >= 4 else { return false }
-        return parts[parts.count - 4] == "Cellar" && parts[parts.count - 3] == "bedtime"
+        return parts[parts.count - 4] == "Cellar" && parts[parts.count - 3] == formula
     }
 
-    /// Homebrew's prefix for a Homebrew bundle, `<prefix>/Cellar/bedtime/<version>/Bedtime.app`.
+    /// Homebrew's prefix for a Homebrew bundle, `<prefix>/Cellar/wind-down/<version>/Wind-down.app`.
     public static func homebrewPrefix(ofBundle bundle: URL) -> URL? {
         guard isHomebrewBundle(bundle) else { return nil }
         var url = bundle.standardizedFileURL
@@ -93,7 +96,7 @@ public enum UpdateCheck {
         return url
     }
 
-    /// The Terminal script behind Settings › About › Update in Terminal…: upgrades Bedtime
+    /// The Terminal script behind Settings › About › Update in Terminal…: upgrades Wind-down
     /// with the `brew` in `prefix`, then restarts it. When the Cellar isn't writable, Homebrew
     /// belongs to another account (such as a separate admin account), and brew refuses with
     /// "Cellar is not writable"; the script then runs the upgrade as that account with `su`,
@@ -107,7 +110,7 @@ public enum UpdateCheck {
 
         fail() {
           echo
-          echo "Bedtime wasn't updated. $1"
+          echo "Wind-down wasn't updated. $1"
           echo "You can close this window."
           exit 1
         }
@@ -116,27 +119,27 @@ public enum UpdateCheck {
 
         if [ -w "$prefix/Cellar" ]; then
           "$brew" update || fail "brew update failed; see above."
-          "$brew" upgrade bedtime || fail "brew upgrade bedtime failed; see above."
+          "$brew" upgrade wind-down || fail "brew upgrade wind-down failed; see above."
         else
           owner="$(stat -f %Su "$prefix/Cellar")"
           if [ -z "$owner" ] || [ "$owner" = root ]; then
-            fail "$prefix/Cellar isn't writable from this account. Run brew update && brew upgrade bedtime from the account that owns Homebrew."
+            fail "$prefix/Cellar isn't writable from this account. Run brew update && brew upgrade wind-down from the account that owns Homebrew."
           fi
           echo "Homebrew belongs to the account \\"$owner\\", so the update runs as $owner."
           echo "Enter the password of $owner (not yours) when asked."
           echo
-          su -l "$owner" -c "'$brew' update && '$brew' upgrade bedtime" \\
-            || fail "Log in to $owner and run: brew update && brew upgrade bedtime"
+          su -l "$owner" -c "'$brew' update && '$brew' upgrade wind-down" \\
+            || fail "Log in to $owner and run: brew update && brew upgrade wind-down"
           echo
         fi
 
-        if "$brew" services list 2>/dev/null | grep -q '^bedtime .*started'; then
-          "$brew" services restart bedtime 2>/dev/null || open "$prefix/opt/bedtime/Bedtime.app"
+        if "$brew" services list 2>/dev/null | grep -q '^wind-down .*started'; then
+          "$brew" services restart wind-down 2>/dev/null || open "$prefix/opt/wind-down/Wind-down.app"
         else
-          open "$prefix/opt/bedtime/Bedtime.app"
+          open "$prefix/opt/wind-down/Wind-down.app"
         fi
         echo
-        echo "Bedtime is up to date. You can close this window."
+        echo "Wind-down is up to date. You can close this window."
 
         """
     }

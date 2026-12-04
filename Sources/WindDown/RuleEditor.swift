@@ -1,5 +1,5 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// screen, Focus, apps and sleep.
 struct RuleEditor: View {
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
     let ruleID: UUID
     let select: (SettingsPane) -> Void
     /// The user's shortcuts, for the pickers.
@@ -191,7 +191,7 @@ struct RuleEditor: View {
         } header: {
             Text("Sound")
         } footer: {
-            Text("The volume goes back to what it was when the rule ends. Change the volume yourself while it's on, and Bedtime leaves the sound alone until the end of the night.")
+            Text("The volume goes back to what it was when the rule ends. Change the volume yourself while it's on, and Wind-down leaves the sound alone until the end of the night.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -235,9 +235,9 @@ struct RuleEditor: View {
     }
 
     private var screenNote: String {
-        var note = "Dimming and warmth work on every display, external ones too, and go back by themselves if Bedtime quits."
+        var note = "Dimming and warmth work on every display, external ones too, and go back by themselves if Wind-down quits."
         if rule.darkMode, Appearance.isAutomatic {
-            note += " Your appearance is on Auto, so macOS already switches to Dark at night: Bedtime leaves it to macOS."
+            note += " Your appearance is on Auto, so macOS already switches to Dark at night: Wind-down leaves it to macOS."
         } else if rule.darkMode {
             note += " Dark Mode asks once for permission to control System Events."
         }
@@ -254,7 +254,7 @@ struct RuleEditor: View {
                 ShortcutPicker(title: "Shortcut that turns it on", selection: binding.focusOnShortcut, names: shortcuts)
                 ShortcutPicker(title: "Shortcut that turns it off", selection: binding.focusOffShortcut, names: shortcuts)
                 HStack {
-                    Text("macOS doesn't let apps set a Focus, so Bedtime runs two shortcuts you make in Shortcuts: one with **Set Focus** › Sleep › **Turn On**, and one with **Turn Off**.")
+                    Text("macOS doesn't let apps set a Focus, so Wind-down runs two shortcuts you make in Shortcuts: one with **Set Focus** › Sleep › **Turn On**, and one with **Turn Off**.")
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
