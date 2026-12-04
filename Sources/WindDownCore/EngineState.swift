@@ -1,15 +1,15 @@
 import Foundation
 
-/// What Bedtime changed on the Mac and has to put back, saved to a file as it changes, so a
+/// What Wind-down changed on the Mac and has to put back, saved to a file as it changes, so a
 /// restart, a crash or a night the Mac slept through still ends with everything as it was.
 public struct EngineState: Codable, Equatable, Sendable {
     /// The night under way, between its start and its end.
     public var session: Session?
-    /// The volume Bedtime took down, until it's back.
+    /// The volume Wind-down took down, until it's back.
     public var sound: SoundHold?
-    /// The appearance Bedtime switched to Dark, until it's back.
+    /// The appearance Wind-down switched to Dark, until it's back.
     public var appearance: AppearanceHold?
-    /// Whether Bedtime turned grayscale on, until it's off again.
+    /// Whether Wind-down turned grayscale on, until it's off again.
     public var grayscaleOn: Bool
     /// Events already shown, by key, with when they were due; older ones are dropped.
     public var shownEvents: [String: Date]
@@ -70,7 +70,7 @@ public struct Session: Codable, Equatable, Sendable {
     }
 }
 
-/// The volume before Bedtime touched it, per output device, and what Bedtime last set.
+/// The volume before Wind-down touched it, per output device, and what Wind-down last set.
 public struct SoundHold: Codable, Equatable, Sendable {
     public struct Level: Codable, Equatable, Sendable {
         /// nil for a device without a volume control (some HDMI and digital outputs): mute only.
@@ -85,10 +85,10 @@ public struct SoundHold: Codable, Equatable, Sendable {
 
     /// Before the rule, by device UID: the device in use when it started, and any switched to since.
     public var previous: [String: Level]
-    /// What Bedtime last set, to tell the user's own changes from its own.
+    /// What Wind-down last set, to tell the user's own changes from its own.
     public var lastSet: Level?
     public var lastDevice: String?
-    /// The user changed the volume themselves while the rule was on: Bedtime leaves the sound
+    /// The user changed the volume themselves while the rule was on: Wind-down leaves the sound
     /// alone, and doesn't put it back, until the night is over.
     public var userTookOver: Bool
 
@@ -99,7 +99,7 @@ public struct SoundHold: Codable, Equatable, Sendable {
         self.userTookOver = userTookOver
     }
 
-    /// Whether `current` is something other than what Bedtime last set: the user changed it.
+    /// Whether `current` is something other than what Wind-down last set: the user changed it.
     public func changedByUser(_ current: Level) -> Bool {
         guard let lastSet else { return false }
         if current.muted != lastSet.muted { return true }
@@ -118,10 +118,10 @@ public struct SoundHold: Codable, Equatable, Sendable {
     }
 }
 
-/// The appearance before Bedtime switched it to Dark.
+/// The appearance before Wind-down switched it to Dark.
 public struct AppearanceHold: Codable, Equatable, Sendable {
     public var wasDark: Bool
-    /// The user switched the appearance themselves while the rule was on: Bedtime leaves it.
+    /// The user switched the appearance themselves while the rule was on: Wind-down leaves it.
     public var userTookOver: Bool
 
     public init(wasDark: Bool, userTookOver: Bool = false) {

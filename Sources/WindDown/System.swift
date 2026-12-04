@@ -1,12 +1,12 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import Foundation
 
 /// Light and Dark appearance, switched through System Events (macOS asks once for permission
 /// to control it).
 @MainActor
 enum Appearance {
-    /// When Bedtime last switched the appearance, to tell its own changes from the user's.
+    /// When Wind-down last switched the appearance, to tell its own changes from the user's.
     private(set) static var lastSwitched = Date.distantPast
 
     /// Whether the Mac is in Dark Mode now.
@@ -17,7 +17,7 @@ enum Appearance {
         return UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
     }
 
-    /// The appearance follows the time of day (Auto in System Settings › Appearance). Bedtime
+    /// The appearance follows the time of day (Auto in System Settings › Appearance). Wind-down
     /// leaves it alone then, since switching would turn Auto off.
     static var isAutomatic: Bool {
         UserDefaults.standard.bool(forKey: "AppleInterfaceStyleSwitchesAutomatically")
@@ -28,7 +28,7 @@ enum Appearance {
         lastSwitched = Date()
         let done = run("tell application \"System Events\" to tell appearance preferences to set dark mode to \(dark)") != nil
         if !done {
-            AppLog.write("Couldn't switch to \(dark ? "Dark" : "Light") Mode: allow Bedtime to control System Events in System Settings › Privacy & Security › Automation.")
+            AppLog.write("Couldn't switch to \(dark ? "Dark" : "Light") Mode: allow Wind-down to control System Events in System Settings › Privacy & Security › Automation.")
         }
         return done
     }

@@ -1,4 +1,4 @@
-import BedtimeCore
+import WindDownCore
 import XCTest
 
 final class FormattingTests: XCTestCase {
@@ -65,21 +65,29 @@ final class FormattingTests: XCTestCase {
 
 final class LinkTests: XCTestCase {
     func testLinks() {
-        XCTAssertEqual(BedtimeLink(url: URL(string: "bedtime://snooze?minutes=30")!), .snooze(minutes: 30))
-        XCTAssertEqual(BedtimeLink(url: URL(string: "bedtime://snooze")!), .snooze(minutes: 15))
-        XCTAssertEqual(BedtimeLink(url: URL(string: "bedtime:snooze?minutes=5")!), .snooze(minutes: 5))
-        XCTAssertEqual(BedtimeLink(url: URL(string: "BEDTIME://Skip")!), .skipTonight)
-        XCTAssertEqual(BedtimeLink(url: URL(string: "bedtime://pause")!), .pause)
-        XCTAssertEqual(BedtimeLink(url: URL(string: "bedtime://resume")!), .resume)
-        XCTAssertEqual(BedtimeLink(url: URL(string: "bedtime://settings")!), .settings)
-        XCTAssertNil(BedtimeLink(url: URL(string: "bedtime://snooze?minutes=0")!))
-        XCTAssertNil(BedtimeLink(url: URL(string: "bedtime://explode")!))
-        XCTAssertNil(BedtimeLink(url: URL(string: "https://example.com/snooze")!))
+        XCTAssertEqual(WindDownLink(url: URL(string: "winddown://snooze?minutes=30")!), .snooze(minutes: 30))
+        XCTAssertEqual(WindDownLink(url: URL(string: "winddown://snooze")!), .snooze(minutes: 15))
+        XCTAssertEqual(WindDownLink(url: URL(string: "winddown:snooze?minutes=5")!), .snooze(minutes: 5))
+        XCTAssertEqual(WindDownLink(url: URL(string: "WINDDOWN://Skip")!), .skipTonight)
+        XCTAssertEqual(WindDownLink(url: URL(string: "winddown://pause")!), .pause)
+        XCTAssertEqual(WindDownLink(url: URL(string: "winddown://resume")!), .resume)
+        XCTAssertEqual(WindDownLink(url: URL(string: "winddown://settings")!), .settings)
+        XCTAssertNil(WindDownLink(url: URL(string: "winddown://snooze?minutes=0")!))
+        XCTAssertNil(WindDownLink(url: URL(string: "winddown://explode")!))
+        XCTAssertNil(WindDownLink(url: URL(string: "https://example.com/snooze")!))
+    }
+
+    /// Links made for the app when it was called Bedtime keep working.
+    func testLegacyLinks() {
+        XCTAssertEqual(WindDownLink(url: URL(string: "bedtime://snooze?minutes=30")!), .snooze(minutes: 30))
+        XCTAssertEqual(WindDownLink(url: URL(string: "bedtime:skip")!), .skipTonight)
+        XCTAssertEqual(WindDownLink(url: URL(string: "BEDTIME://Pause")!), .pause)
+        XCTAssertNil(WindDownLink(url: URL(string: "bedtime://explode")!))
     }
 
     func testLinksRoundTrip() {
-        for link in [BedtimeLink.snooze(minutes: 45), .skipTonight, .pause, .resume, .settings] {
-            XCTAssertEqual(BedtimeLink(url: link.url), link)
+        for link in [WindDownLink.snooze(minutes: 45), .skipTonight, .pause, .resume, .settings] {
+            XCTAssertEqual(WindDownLink(url: link.url), link)
         }
     }
 }
@@ -94,33 +102,33 @@ final class UpdateAndSupportTests: XCTestCase {
     }
 
     func testReleaseJSON() {
-        let json = #"{"tag_name": "v1.2.0", "html_url": "https://github.com/neteinstein/MacOS-Bedtime/releases/tag/v1.2.0"}"#
+        let json = #"{"tag_name": "v1.2.0", "html_url": "https://github.com/neteinstein/MacOS-Wind-down/releases/tag/v1.2.0"}"#
         XCTAssertEqual(UpdateCheck.latest(fromReleaseJSON: Data(json.utf8))?.version, "v1.2.0")
         XCTAssertNil(UpdateCheck.latest(fromReleaseJSON: Data("{}".utf8)))
     }
 
     func testFormulaVersion() {
-        XCTAssertEqual(UpdateCheck.version(fromFormula: "class Bedtime < Formula\n  version \"1.0.3\"\nend"), "1.0.3")
-        XCTAssertNil(UpdateCheck.version(fromFormula: "class Bedtime < Formula\nend"))
+        XCTAssertEqual(UpdateCheck.version(fromFormula: "class WindDown < Formula\n  version \"1.0.3\"\nend"), "1.0.3")
+        XCTAssertNil(UpdateCheck.version(fromFormula: "class WindDown < Formula\nend"))
     }
 
     func testHomebrewBundles() {
-        XCTAssertTrue(UpdateCheck.isHomebrewBundle(URL(fileURLWithPath: "/opt/homebrew/Cellar/bedtime/1.0.0/Bedtime.app")))
-        XCTAssertFalse(UpdateCheck.isHomebrewBundle(URL(fileURLWithPath: "/Applications/Bedtime.app")))
+        XCTAssertTrue(UpdateCheck.isHomebrewBundle(URL(fileURLWithPath: "/opt/homebrew/Cellar/wind-down/1.0.0/Wind-down.app")))
+        XCTAssertFalse(UpdateCheck.isHomebrewBundle(URL(fileURLWithPath: "/Applications/Wind-down.app")))
     }
 
     func testHomebrewPrefix() {
-        let bundle = URL(fileURLWithPath: "/opt/homebrew/Cellar/bedtime/1.0.0/Bedtime.app")
+        let bundle = URL(fileURLWithPath: "/opt/homebrew/Cellar/wind-down/1.0.0/Wind-down.app")
         XCTAssertEqual(UpdateCheck.homebrewPrefix(ofBundle: bundle)?.path, "/opt/homebrew")
-        XCTAssertNil(UpdateCheck.homebrewPrefix(ofBundle: URL(fileURLWithPath: "/Applications/Bedtime.app")))
+        XCTAssertNil(UpdateCheck.homebrewPrefix(ofBundle: URL(fileURLWithPath: "/Applications/Wind-down.app")))
     }
 
     func testUpdateScriptRunsAsHomebrewsOwnerWhenTheCellarIsntWritable() {
         let script = UpdateCheck.homebrewUpdateScript(prefix: "/opt/homebrew")
         XCTAssertTrue(script.hasPrefix("#!/bin/bash\nprefix='/opt/homebrew'\n"))
         XCTAssertTrue(script.contains(#"if [ -w "$prefix/Cellar" ]; then"#))
-        XCTAssertTrue(script.contains(#"su -l "$owner" -c "'$brew' update && '$brew' upgrade bedtime""#))
-        XCTAssertTrue(script.contains("Bedtime wasn't updated."))
+        XCTAssertTrue(script.contains(#"su -l "$owner" -c "'$brew' update && '$brew' upgrade wind-down""#))
+        XCTAssertTrue(script.contains("Wind-down wasn't updated."))
         XCTAssertFalse(script.contains("set -e"), "a failure explains itself instead of just stopping")
     }
 
@@ -146,10 +154,28 @@ final class UpdateAndSupportTests: XCTestCase {
 
     func testFeedbackBody() {
         let body = DebugLog.feedbackBody(version: "1.0.0", system: "macOS 15.1", log: "line")
-        XCTAssertTrue(body.contains("Bedtime 1.0.0, macOS 15.1"))
+        XCTAssertTrue(body.contains("Wind-down 1.0.0, macOS 15.1"))
         XCTAssertTrue(body.contains("```\nline\n```"))
         XCTAssertFalse(DebugLog.feedbackBody(version: "1.0.0", system: "macOS", log: "").contains("Debug log"))
-        let url = DebugLog.newIssueURL(repo: URL(string: "https://github.com/neteinstein/MacOS-Bedtime")!, body: "a+b")
-        XCTAssertEqual(url.absoluteString, "https://github.com/neteinstein/MacOS-Bedtime/issues/new?body=a%2Bb")
+        let url = DebugLog.newIssueURL(repo: URL(string: "https://github.com/neteinstein/MacOS-Wind-down")!, body: "a+b")
+        XCTAssertEqual(url.absoluteString, "https://github.com/neteinstein/MacOS-Wind-down/issues/new?body=a%2Bb")
+    }
+}
+
+final class RenameTests: XCTestCase {
+    func testCarriesBedtimesSettingsOverOnTheFirstRun() {
+        let old: [String: Any] = ["rules": Data([1]), "showsCountdown": false, "debugLogging": true]
+        let carried = Rename.settingsToCarryOver(old: old, current: ["debugLogging": false])
+        XCTAssertEqual(Set(carried.keys), ["rules", "showsCountdown"], "a key Wind-down already has keeps its value")
+    }
+
+    func testLeavesWindDownsOwnRulesAlone() {
+        let old: [String: Any] = ["rules": Data([1]), "showsCountdown": false]
+        XCTAssertTrue(Rename.settingsToCarryOver(old: old, current: ["rules": Data([2])]).isEmpty)
+    }
+
+    func testNothingToCarryOverWithoutBedtime() {
+        XCTAssertTrue(Rename.settingsToCarryOver(old: nil, current: [:]).isEmpty)
+        XCTAssertTrue(Rename.settingsToCarryOver(old: [:], current: [:]).isEmpty)
     }
 }

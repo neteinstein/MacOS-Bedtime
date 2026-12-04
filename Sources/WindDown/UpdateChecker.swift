@@ -1,5 +1,5 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import Foundation
 
 /// Checks GitHub for a newer version once a day, and on demand. A Homebrew install compares
@@ -7,13 +7,13 @@ import Foundation
 /// the newest release, or the version on the main branch before there's a release.
 @MainActor
 final class UpdateChecker: ObservableObject {
-    static let repoPage = URL(string: "https://github.com/neteinstein/MacOS-Bedtime")!
+    static let repoPage = URL(string: "https://github.com/neteinstein/MacOS-Wind-down")!
     /// Where About's Support button, the menu's heart and its ask for a donation lead.
     static let donatePage = URL(string: "https://www.pedrovicente.pt/donate")!
-    static let downloadDMG = URL(string: "https://github.com/neteinstein/MacOS-Bedtime/releases/latest/download/Bedtime.dmg")!
-    private static let releaseAPI = URL(string: "https://api.github.com/repos/neteinstein/MacOS-Bedtime/releases/latest")!
-    private static let mainInfoPlist = URL(string: "https://raw.githubusercontent.com/neteinstein/MacOS-Bedtime/main/Support/Info.plist")!
-    private static let tapFormula = URL(string: "https://raw.githubusercontent.com/neteinstein/homebrew-tap/main/Formula/bedtime.rb")!
+    static let downloadDMG = URL(string: "https://github.com/neteinstein/MacOS-Wind-down/releases/latest/download/Wind-down.dmg")!
+    private static let releaseAPI = URL(string: "https://api.github.com/repos/neteinstein/MacOS-Wind-down/releases/latest")!
+    private static let mainInfoPlist = URL(string: "https://raw.githubusercontent.com/neteinstein/MacOS-Wind-down/main/Support/Info.plist")!
+    private static let tapFormula = URL(string: "https://raw.githubusercontent.com/neteinstein/homebrew-tap/main/Formula/wind-down.rb")!
 
     static let isHomebrew = UpdateCheck.isHomebrewBundle(Bundle.main.bundleURL.resolvingSymlinksInPath())
 
@@ -110,8 +110,8 @@ final class UpdateChecker: ObservableObject {
     /// How to get the new version: the Homebrew commands, or the disk image.
     static var howToUpdate: String {
         isHomebrew
-            ? "In Terminal: brew update && brew upgrade bedtime, then brew services restart bedtime (or open Bedtime again). If Homebrew belongs to another account, Update in Terminal… asks for that account's password."
-            : "Download Bedtime.dmg, quit Bedtime, and drag the new one into Applications, replacing the old one. Your rules are kept."
+            ? "In Terminal: brew update && brew upgrade wind-down, then brew services restart wind-down (or open Wind-down again). If Homebrew belongs to another account, Update in Terminal… asks for that account's password."
+            : "Download Wind-down.dmg, quit Wind-down, and drag the new one into Applications, replacing the old one. Your rules are kept."
     }
 
     /// Opens what updates this copy: Terminal with the Homebrew commands, or the disk image download.
@@ -123,7 +123,7 @@ final class UpdateChecker: ObservableObject {
         let bundle = Bundle.main.bundleURL.resolvingSymlinksInPath()
         let prefix = UpdateCheck.homebrewPrefix(ofBundle: bundle)?.path ?? "/opt/homebrew"
         let script = UpdateCheck.homebrewUpdateScript(prefix: prefix)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Update Bedtime.command")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Update Wind-down.command")
         do {
             try script.write(to: url, atomically: true, encoding: .utf8)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)

@@ -6,17 +6,17 @@
 swift test
 ```
 
-The tests cover the rules: their nights across days and daylight saving changes, which rule wins when two are on, fading in and back, snooze, skip and pause, the reminders and the sleep countdown and when they're due, the colour maths for dimming and warmth, the volume curve and telling the user's own volume changes from Bedtime's, the saved state, the menu's text, `bedtime://` links, and the update check. They run on Linux too. CI builds the app and runs the tests on macOS, and the tests on Linux, for every push.
+The tests cover the rules: their nights across days and daylight saving changes, which rule wins when two are on, fading in and back, snooze, skip and pause, the reminders and the sleep countdown and when they're due, the colour maths for dimming and warmth, the volume curve and telling the user's own volume changes from Wind-down's, the saved state, the menu's text, `winddown://` links, and the update check. They run on Linux too. CI builds the app and runs the tests on macOS, and the tests on Linux, for every push.
 
 To build and run the app, see [From source](install.md#from-source).
 
 | Folder | What's in it |
 |---|---|
-| [`Sources/BedtimeCore`](../Sources/BedtimeCore) | Platform-independent rules: `Rule` (a rule and its settings), `Schedule` (its nights on the calendar), `Planner` (`Plan`: the rule on now, its phase and intensity, what the Mac should look and sound like, the next nights, and snooze, skip and pause as `Overrides`), `Events` (reminders and sleep, and when they're due), `ScreenMath` and `SoundMath` (gamma scaling for dim and warmth, the volume curve), `EngineState` (what Bedtime changed and has to put back), `Formatting`, `Links`, `UpdateCheck`, `SupportNudge` and `DebugLog` |
-| [`Sources/Bedtime`](../Sources/Bedtime) | The macOS app: `BedtimeController` (the engine: ticks, start and end of a night, effects, reminders), `SystemAudio` (Core Audio volume and mute), `ScreenTint` (gamma tables, grayscale), `System` (Dark Mode through System Events, shortcuts and scripts, quitting and reopening apps), `Notifier`, `Cards` (the full-screen reminder and sleep countdown), `MenuView`, `SettingsView` and `RuleEditor`, `UpdateChecker`, `AppLog`, and `Snapshots` (the demo and the README's screenshots) |
+| [`Sources/WindDownCore`](../Sources/WindDownCore) | Platform-independent rules: `Rule` (a rule and its settings), `Schedule` (its nights on the calendar), `Planner` (`Plan`: the rule on now, its phase and intensity, what the Mac should look and sound like, the next nights, and snooze, skip and pause as `Overrides`), `Events` (reminders and sleep, and when they're due), `ScreenMath` and `SoundMath` (gamma scaling for dim and warmth, the volume curve), `EngineState` (what Wind-down changed and has to put back), `Formatting`, `Links`, `UpdateCheck`, `SupportNudge` and `DebugLog` |
+| [`Sources/WindDown`](../Sources/WindDown) | The macOS app: `WindDownController` (the engine: ticks, start and end of a night, effects, reminders), `SystemAudio` (Core Audio volume and mute), `ScreenTint` (gamma tables, grayscale), `System` (Dark Mode through System Events, shortcuts and scripts, quitting and reopening apps), `Notifier`, `Cards` (the full-screen reminder and sleep countdown), `MenuView`, `SettingsView` and `RuleEditor`, `UpdateChecker`, `AppLog`, and `Snapshots` (the demo and the README's screenshots) |
 | [`Tests`](../Tests) | Unit tests for the core |
-| [`scripts/build-app.sh`](../scripts/build-app.sh) | Builds and signs `Bedtime.app` |
-| [`scripts/make-dmg.sh`](../scripts/make-dmg.sh) | Packs it into `Bedtime.dmg` |
+| [`scripts/build-app.sh`](../scripts/build-app.sh) | Builds and signs `Wind-down.app` |
+| [`scripts/make-dmg.sh`](../scripts/make-dmg.sh) | Packs it into `Wind-down.dmg` |
 | [`scripts/screenshots.sh`](../scripts/screenshots.sh) | Renders the README's screenshots |
 | [`Support`](../Support) | `Info.plist`, the entitlements, and the icon (`AppIcon.svg` is the source of `AppIcon.icns` and `docs/icon.png`) |
 

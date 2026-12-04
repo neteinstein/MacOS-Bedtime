@@ -1,12 +1,12 @@
 import AppKit
-import BedtimeCore
+import WindDownCore
 import SwiftUI
 
 /// The window under the moon in the menu bar: where tonight stands, what's on, snooze and skip,
 /// the next nights, and the way to Settings.
 struct MenuView: View {
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
     @EnvironmentObject private var updates: UpdateChecker
     #if compiler(>=6.0)
     @Environment(\.openSettings) private var openSettings
@@ -66,14 +66,14 @@ struct MenuView: View {
                 } label: {
                     Image(systemName: "arrow.down.circle.fill").foregroundStyle(.blue)
                 }
-                .help("A new version of Bedtime is out")
+                .help("A new version of Wind-down is out")
             }
             Button {
                 Support.donate()
             } label: {
                 Image(systemName: "heart.fill").foregroundStyle(.pink)
             }
-            .help("Support Bedtime")
+            .help("Support Wind-down")
             Button {
                 SettingsOpener.open()
             } label: {
@@ -87,7 +87,7 @@ struct MenuView: View {
             } label: {
                 Image(systemName: "power")
             }
-            .help("Quit Bedtime: the sound, the screen and the apps go back as they were")
+            .help("Quit Wind-down: the sound, the screen and the apps go back as they were")
             .keyboardShortcut("q")
         }
         .buttonStyle(.borderless)
@@ -100,7 +100,7 @@ struct MenuView: View {
 /// The big line at the top: what's on, or when bedtime is.
 private struct StatusHeader: View {
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
 
     var body: some View {
         let status = self.status
@@ -178,7 +178,7 @@ private struct StatusHeader: View {
 
 /// What the rule on now does, line by line.
 private struct TonightList: View {
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
     let active: ActiveRule
 
     var body: some View {
@@ -188,7 +188,7 @@ private struct TonightList: View {
         VStack(alignment: .leading, spacing: 6) {
             if rule.mutesSound {
                 if state.sound?.userTookOver == true {
-                    row("speaker.wave.2", "Sound: yours tonight", "You changed it, so Bedtime leaves it alone")
+                    row("speaker.wave.2", "Sound: yours tonight", "You changed it, so Wind-down leaves it alone")
                 } else {
                     let muted = (effects.silence ?? 0) >= 1
                     row(muted ? "speaker.slash.fill" : "speaker.wave.1.fill",
@@ -234,7 +234,7 @@ private struct TonightList: View {
 
 /// Snooze 15 / 30 / 60 minutes and Skip tonight.
 private struct TonightActions: View {
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
 
     var body: some View {
         HStack(spacing: 6) {
@@ -254,7 +254,7 @@ private struct TonightActions: View {
 /// The next few nights, with their rule and times.
 private struct NextNights: View {
     @EnvironmentObject private var settings: SettingsStore
-    @EnvironmentObject private var controller: BedtimeController
+    @EnvironmentObject private var controller: WindDownController
 
     var body: some View {
         let nights = Plan.nights(rules: settings.rules, overrides: settings.overrides, after: controller.minute,
@@ -288,7 +288,7 @@ private struct SupportNudgeCard: View {
             Label("Sleeping better?", systemImage: "heart.fill")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.pink)
-            Text("Bedtime is free. If it helps your evenings, a donation helps me keep making free software.")
+            Text("Wind-down is free. If it helps your evenings, a donation helps me keep making free software.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

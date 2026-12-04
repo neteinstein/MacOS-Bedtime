@@ -1,6 +1,6 @@
 import Foundation
 
-/// The screen's colours as Bedtime changes them: each display's gamma table, scaled per channel.
+/// The screen's colours as Wind-down changes them: each display's gamma table, scaled per channel.
 /// Dimming scales all three channels down; warmth scales green a little and blue more, as a
 /// lower colour temperature does.
 public enum ScreenMath {
