@@ -8,10 +8,10 @@
 
 A small Mac menu bar app that quiets your Mac at night on a schedule you set: the sound mutes and comes back in the morning, the screen dims and warms, a Focus turns on, the apps that keep you up quit, and a gentle reminder says it's time. Rules for weeknights, weekends, or anything else, each with its own times and what it does.
 
-[![Version 1.0.5](https://img.shields.io/badge/version-1.0.5-4F46E5)](Support/Info.plist)
+[![Version 1.0.6](https://img.shields.io/badge/version-1.0.6-4F46E5)](Support/Info.plist)
 [![Build](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
-[![Homebrew tap](https://img.shields.io/badge/homebrew-neteinstein%2Ftap-FBB040?logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap)
+[![Homebrew](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fneteinstein%2Fhomebrew-tap%2Fmain%2FFormula%2Fwind-down.rb&search=version%20%22%28%5B%5E%22%5D%2B%29%22&replace=%241&label=homebrew&color=FBB040&logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap/blob/main/Formula/wind-down.rb)
 [![DMG downloads](https://img.shields.io/github/downloads/neteinstein/MacOS-Wind-down/total?label=dmg%20downloads&logo=apple&logoColor=white&color=0EA5E9)](https://github.com/neteinstein/MacOS-Wind-down/releases)
 [![License: Sustainable Use 1.0](https://img.shields.io/badge/license-Sustainable%20Use%201.0-8B5CF6)](LICENSE.md)
 [![Donate](https://img.shields.io/badge/donate-%E2%99%A5-EC4899)](https://www.pedrovicente.pt/donate)
